@@ -147,6 +147,20 @@ jobs:
             --include='*.gradle.kts' . || true
             
         
+      - name: Audit permission usage
+        working-directory: source/strykerapp-6.5.1
+        run: |
+          mkdir -p reports
+          {
+            echo "=== PERMISSION USAGE IN SOURCE ==="
+            grep -RniE \
+              'MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES|READ_LOGS|RECORD_AUDIO|ACCESS_FINE_LOCATION|BLUETOOTH_SCAN|NEARBY_WIFI_DEVICES|usesCleartextTraffic|checkSelfPermission|requestPermissions|requestPermission' \
+              app/src/main terminal/src/main \
+              --include='*.kt' \
+              --include='*.java' \
+              --include='*.xml' || true
+          } > reports/permission-usage.txt
+          
       
       - name: Create inspection report
         working-directory: source/strykerapp-6.5.1
