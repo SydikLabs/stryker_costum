@@ -174,6 +174,16 @@ jobs:
               grep -nE 'uses-permission|uses-feature|<application|<activity|<service|<receiver|<provider|android:exported|android:permission' "$f" || true
             done
           } > reports/inspection-report.txt
+          
+          {
+            echo
+            echo "=== FULL APP MANIFEST ==="
+            cat app/src/main/AndroidManifest.xml
+            echo
+            echo "=== FULL TERMINAL MANIFEST ==="
+            cat terminal/src/main/AndroidManifest.xml
+          } >> reports/inspection-report.txt
+         
 
       - name: Upload inspection report
         uses: actions/upload-artifact@v4
