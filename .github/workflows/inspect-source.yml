@@ -66,3 +66,30 @@ jobs:
 
           echo "SOURCE RECONSTRUCTION SUCCESSFUL"
           
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Gradle configuration
+        working-directory: source/strykerapp-6.5.1
+        run: |
+          chmod +x gradlew
+
+          echo "=== JAVA ==="
+          java -version
+
+          echo "=== GRADLE ==="
+          ./gradlew --version
+
+          echo "=== GRADLE WRAPPER ==="
+          cat gradle/wrapper/gradle-wrapper.properties
+
+          echo "=== ANDROID NDK CONFIG ==="
+          grep -nE 'ndkVersion|externalNativeBuild|compileSdk' \
+            build.gradle app/build.gradle || true
+
+          echo "=== GRADLE CONFIGURATION TEST ==="
+          ./gradlew help --stacktrace
+          
