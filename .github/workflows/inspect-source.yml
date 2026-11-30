@@ -143,6 +143,7 @@ jobs:
             build.gradle app/build.gradle
 
           echo "=== REPOSITORIES ==="
-          grep -RniE 'google\\(\\)|mavenCentral\\(\\)|jcenter\\(\\)' \
-            --include='*.gradle' .
+grep -RniE 'google|mavenCentral|jcenter|maven' \
+  --include='*.gradle' \
+  --include='*.gradle.kts' . || true
             
