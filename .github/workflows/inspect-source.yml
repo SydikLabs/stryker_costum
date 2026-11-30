@@ -93,3 +93,23 @@ jobs:
           echo "=== GRADLE CONFIGURATION TEST ==="
           ./gradlew help --stacktrace
           
+
+      - name: Inspect Android modules
+        working-directory: source/strykerapp-6.5.1
+        run: |
+          echo "=== PROJECT MODULES ==="
+          ./gradlew projects
+
+          echo "=== APP TASKS ==="
+          ./gradlew :app:tasks --all
+
+          echo "=== NATIVE BUILD FILES ==="
+          find . -type f \( \
+            -name Android.mk \
+            -o -name Application.mk \
+            -o -name CMakeLists.txt \
+          \)
+
+          echo "=== NATIVE LIBRARIES ==="
+          find app/src -type d -name jniLibs
+          
