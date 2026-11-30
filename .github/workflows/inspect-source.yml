@@ -147,3 +147,29 @@ jobs:
             --include='*.gradle.kts' . || true
             
         
+      - name: Create inspection report
+        working-directory: source/strykerapp-6.5.1
+        run: |
+          mkdir -p reports
+          {
+            echo "StrykerOSS Android inspection report"
+            echo "Generated: $(date -u)"
+            echo
+            echo "=== ANDROID CONFIGURATION ==="
+            grep -nE 'applicationId|compileSdk|minSdk|targetSdk|versionName|versionCode|ndkVersion' app/build.gradle build.gradle || true
+            echo
+            echo "=== NATIVE ABI ==="
+            cat app/src/main/jni/Application.mk
+            echo
+            echo "=== GRADLE ==="
+            ./gradlew --version
+          } > reports/inspection-report.txt
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: strykeross-inspection-report
+          path: source/strykerapp-6.5.1/reports/inspection-report.txt
+          if-no-files-found: error
+          retention-days: 7
+          
