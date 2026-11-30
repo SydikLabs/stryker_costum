@@ -147,6 +147,7 @@ jobs:
             --include='*.gradle.kts' . || true
             
         
+      
       - name: Create inspection report
         working-directory: source/strykerapp-6.5.1
         run: |
@@ -163,13 +164,23 @@ jobs:
             echo
             echo "=== GRADLE ==="
             ./gradlew --version
+            echo
+            echo "=== ANDROID MANIFEST FILES ==="
+            find . -name AndroidManifest.xml
+            echo
+            echo "=== MANIFEST PERMISSIONS AND COMPONENTS ==="
+            find . -name AndroidManifest.xml -print0 | while IFS= read -r -d '' f; do
+              echo "--- $f ---"
+              grep -nE 'uses-permission|uses-feature|<application|<activity|<service|<receiver|<provider|android:exported|android:permission' "$f" || true
+            done
           } > reports/inspection-report.txt
 
       - name: Upload inspection report
         uses: actions/upload-artifact@v4
         with:
           name: strykeross-inspection-report
-          path: source/strykerapp-6.5.1/reports/inspection-report.txt
+          path: source/strykerapp-6.5.1/reports/
           if-no-files-found: error
           retention-days: 7
+
           
