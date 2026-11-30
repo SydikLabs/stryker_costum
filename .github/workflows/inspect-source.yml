@@ -1,0 +1,68 @@
+
+name: Reconstruct and Inspect Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install extraction tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full unzip
+
+      - name: Rebuild split archive
+        run: |
+          cat StrykerOSS-upload.7z.001 \
+              StrykerOSS-upload.7z.002 \
+              > StrykerOSS-upload.7z
+
+          7z t StrykerOSS-upload.7z
+          7z x StrykerOSS-upload.7z -oextracted -y
+
+      - name: Extract original ZIP
+        run: |
+          ZIP_FILE=$(find extracted -type f -iname '*.zip' | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Original ZIP not found"
+            exit 1
+          fi
+
+          mkdir -p source
+          unzip -q "$ZIP_FILE" -d source
+
+      - name: Inspect Android project
+        run: |
+          PROJECT=$(find source -type f -name gradlew | head -n 1)
+
+          if [ -z "$PROJECT" ]; then
+            echo "Gradle wrapper not found"
+            exit 1
+          fi
+
+          ROOT=$(dirname "$PROJECT")
+
+          echo "PROJECT ROOT: $ROOT"
+          echo "ANDROID GRADLE FILES:"
+          find "$ROOT" -name build.gradle \
+            -o -name build.gradle.kts \
+            -o -name settings.gradle \
+            -o -name settings.gradle.kts
+
+          echo "APP CONFIGURATION:"
+          find "$ROOT" -path '*/app/build.gradle' \
+            -exec grep -nE \
+            'applicationId|compileSdk|minSdk|targetSdk|versionName|versionCode' {} \;
+
+          echo "SOURCE RECONSTRUCTION SUCCESSFUL"
+          
